@@ -1,0 +1,17 @@
+{{/* SVG path for a tree connector with rounded corners: down from (x1,y1) to row m,
+     across to x2, down to (x2,y2). Returns the "d" string. Used by the ost shortcode. */}}
+{{- $x1 := .x1 -}}{{- $y1 := .y1 -}}{{- $x2 := .x2 -}}{{- $y2 := .y2 -}}{{- $m := .m -}}
+{{- $r := 8 -}}
+{{- $d := "" -}}
+{{- if eq $x1 $x2 -}}
+  {{- $d = printf "M%v,%v V%v" $x1 $y1 $y2 -}}
+{{- else -}}
+  {{- $dir := cond (gt $x2 $x1) 1 -1 -}}
+  {{- $d = printf "M%v,%v V%v Q%v,%v %v,%v H%v Q%v,%v %v,%v V%v"
+        $x1 $y1 (sub $m $r)
+        $x1 $m (add $x1 (mul $dir $r)) $m
+        (sub $x2 (mul $dir $r))
+        $x2 $m $x2 (add $m $r)
+        $y2 -}}
+{{- end -}}
+{{- return $d -}}

@@ -5,7 +5,7 @@ description: Create a new work item (case study) for jeffvansteijn.nl by intervi
 
 # New work item
 
-A work item is a case study on `/work/`. It's one markdown file in `content/work/`, rendered by `themes/yaz/layouts/work/single.html`: title + lead (`summary`), a `.case-meta` header block, and H2 sections that feed the sticky table of contents. It also appears as a row in the work list (`themes/yaz/layouts/work/list.html`) with its cover, `label` and year. No layout, CSS or JS changes are needed. The machinery already exists.
+A work item is a case study on `/work/`. It's one markdown file in `content/work/`, rendered by `themes/yaz/layouts/work/single.html`: title + lead (`summary`) and H2 sections that feed the sticky table of contents. It also appears as a row in the work list (`themes/yaz/layouts/work/list.html`) with its cover, `label` and year. No layout, CSS or JS changes are needed. The machinery already exists.
 
 The hard part isn't the file. It's the story. Jeff is a senior product designer, and his best case studies (read `content/work/sla-metrics.md` before starting; it's the reference for tone, though its headings are older than the fixed five below) are honest and specific: a real problem, what the team believed, the decisions and trade-offs, what didn't survive, and no invented numbers. The skill's job is to draw that out of him with good questions, then write it in his voice.
 
@@ -24,7 +24,6 @@ Every work item uses the same five sections, in this order, so the questions fol
 Then the metadata, which can be asked as one short batch at the end:
 
 - Title, company (`description`, usually "Trengo"), card `label` (2–3 words, e.g. "SLAs & Analytics"), date or year.
-- Case-meta rows: Role, Team, Timeline or Contribution, Status, Skills. Use only the rows Jeff gives.
 - Cover image: an existing file in `assets/images/`, or a placeholder for now.
 - Draft or live? Password-protected?
 
@@ -57,13 +56,6 @@ label = "SLAs & Analytics"
 draft = true
 +++
 
-<div class="case-meta">
-  <div><b>Role</b><br>Senior Product Designer</div>
-  <div><b>Team</b><br>PM, Engineering, Design</div>
-  <div><b>Status</b><br>Shipped</div>
-  <div><b>Skills</b><br>Product Design, Prototyping</div>
-</div>
-
 ## The opportunity
 …
 
@@ -83,7 +75,14 @@ draft = true
 Notes:
 
 - No H1 in the body. The title comes from front matter.
-- H2s are the table of contents: exactly the five fixed headings above. Use H3s inside a section if it needs structure.
+- Open the body with the opportunity solution tree, right above The opportunity. It's a shortcode (`themes/yaz/layouts/shortcodes/ost.html`) that draws the path objective → opportunity → solution. Keep each line short (about 50 characters max) and describe the solution by what it does, not its product name:
+  ```
+  {{< ost objective="Increase AI adoption"
+          opportunity="Teams don't trust the AI enough to go live"
+          solution="Review AI replies before sending + feedback loop" >}}
+  ```
+- No `.case-meta` block (Role, Team, Status…). Jeff removed it from all work items; the page goes straight from the lead into The opportunity.
+- H2s are the table of contents: exactly the five fixed headings above. The TOC lists H2s only (hugo.toml `markup.tableOfContents`), so H3s are fine inside a section, though a bold lead-in (`**The first release.** …`) is often lighter.
 - Images: `![Alt text](/images/file.png)` followed by `<div class="clearfix"></div>`. Write real alt text.
 - `draft = true` by default, so nothing goes live before Jeff has read it.
 - **Protected items:** add `protected = true` (StatiCrypt encrypts at build). The password lives only in the Vercel env var `STATICRYPT_PASSWORD`. Never write it into any file, and never pass it on the command line.
@@ -92,5 +91,5 @@ Notes:
 
 1. Restart the `hugo` preview (Fast Render doesn't pick up new files reliably; the launch config runs with `-D`, so drafts show).
 2. Check `/work/`: the new row shows with its cover, label and year.
-3. Check `/work/<slug>/`: lead, case-meta, the TOC shows the five fixed sections in order (≥1100px wide), light and dark mode.
+3. Check `/work/<slug>/`: lead, the TOC shows the five fixed sections in order (≥1100px wide), light and dark mode.
 4. Tell Jeff in a few lines: where the file is, which `TODO:`s remain, and that it's a draft. Don't commit unless he asks. He works on `main` and pushes himself.

@@ -1,0 +1,84 @@
+{{/* Sticky "on this page" nav for long pages. Lists H2s only (markup.tableOfContents in hugo.toml).
+     Renders nothing when the page has no headings. */}}
+{{ if in .TableOfContents "<a" }}
+<aside class="work-toc" aria-label="On this page">
+  <div class="toc-list-wrapper">
+    <div class="toc-indicator" aria-hidden="true"></div>
+    {{ .TableOfContents }}
+  </div>
+</aside>
+
+<script>
+  // The TOC renders before <main>, so wait until the headings exist.
+  document.addEventListener('DOMContentLoaded', () => {
+    const toc = document.querySelector('.work-toc');
+    const wrapper = toc.querySelector('.toc-list-wrapper');
+    const indicator = toc.querySelector('.toc-indicator');
+
+    // Pair each TOC link with the heading it points to.
+    const items = [...toc.querySelectorAll('a[href^="#"]')]
+      .map(link => ({ link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1))) }))
+      .filter(item => item.heading);
+    if (!items.length) return;
+
+    let current = null;
+    let clickLock = false;
+
+    function placeIndicator() {
+      if (!current) return;
+      const link = current.link.getBoundingClientRect();
+      const box = wrapper.getBoundingClientRect();
+      indicator.style.top = `${link.top - box.top + (link.height - indicator.offsetHeight) / 2}px`;
+    }
+
+    function setActive(item) {
+      if (item === current) return;
+      if (current) {
+        current.link.classList.remove('active');
+        current.link.removeAttribute('aria-current');
+      }
+      current = item;
+      item.link.classList.add('active');
+      item.link.setAttribute('aria-current', 'location');
+      placeIndicator();
+    }
+
+    // Active = the last heading above the activation line. The line sits 25% down the
+    // viewport, and slides to the bottom over the last screen of scroll, so short
+    // closing sections (which can never reach the top) still become active.
+    function update() {
+      if (clickLock) return;
+      const vh = window.innerHeight;
+      const toEnd = document.documentElement.scrollHeight - vh - window.scrollY;
+      const slide = Math.min(1, Math.max(0, 1 - toEnd / vh));
+      const line = vh * 0.25 + vh * 0.75 * slide;
+
+      let active = items[0];
+      for (const item of items) {
+        if (item.heading.getBoundingClientRect().top <= line) active = item;
+        else break;
+      }
+      setActive(active);
+    }
+
+    let frame = 0;
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', () => { schedule(); placeIndicator(); });
+
+    // A click picks its section straight away and holds it until the scroll settles,
+    // even if the page can't scroll that heading to the top.
+    // Scrolling itself is native: the anchor + CSS scroll-margin-top + scroll-behavior.
+    items.forEach(item => item.link.addEventListener('click', () => {
+      setActive(item);
+      clickLock = true;
+      const release = () => { clickLock = false; };
+      if ('onscrollend' in window) window.addEventListener('scrollend', release, { once: true });
+      setTimeout(release, 1000);
+    }));
+
+    update();
+    window.addEventListener('load', placeIndicator);
+  });
+</script>
+{{ end }}

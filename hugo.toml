@@ -32,6 +32,11 @@ theme = 'yaz'
     
     
     [markup]
+  [markup.tableOfContents]
+    # Only H2s in the work-item TOC; H3s stay out of it.
+    startLevel = 2
+    endLevel = 2
+    ordered = false
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true

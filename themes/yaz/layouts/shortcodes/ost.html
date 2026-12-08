@@ -1,0 +1,120 @@
+{{/* Opportunity solution tree: a small, zoomed-in crop of a larger tree with one path lit.
+     Opens on the whole tree, then zooms in on the path when it scrolls into view.
+
+     Usage (in a work item, above "## The opportunity"):
+       {{< ost objective="Increase AI adoption"
+               opportunity="Teams don't trust the AI enough to go live"
+               solution="Review AI replies before sending + feedback loop" >}}
+
+     Keep each line under ~50 characters. The other branches are deliberately blank:
+     they hint at the wider tree without inventing opportunities or solutions.
+     Connectors: partials/ost-elbow.html. Styles: .ost in styles.scss. */}}
+{{/* Straight apostrophes become typographic ones, matching the body text. */}}
+{{- $obj := replace (.Get "objective") "'" "’" -}}
+{{- $opp := replace (.Get "opportunity") "'" "’" -}}
+{{- $sol := replace (.Get "solution") "'" "’" -}}
+
+{{/* Geometry: three rows of 26px pills, centred on x = 300 */}}
+{{- $cx := 300 -}}
+{{- $h := 26 -}}
+{{- $rowObj := 15 -}}{{- $rowOpp := 71 -}}{{- $rowSol := 127 -}}
+{{- $midTop := 56 -}}{{- $midBottom := 112 -}}
+{{- $objW := 180 -}}{{- $oppW := 300 -}}{{- $solW := 350 -}}
+
+{{/* Blank opportunities beside the chosen one, and blank solutions beside ours */}}
+{{- $ghostOpps := slice -520 -260 -30 600 860 1120 -}}
+{{- $siblings := slice 513 -}}
+
+<figure class="ost" role="img" aria-label="Opportunity solution tree. Objective: {{ $obj }}. Opportunity: {{ $opp }}. Solution: {{ $sol }}.">
+  <svg viewBox="0 0 600 168" width="600" height="168" aria-hidden="true" focusable="false">
+    <g class="ost-zoom">
+      {{/* Ghost connectors */}}
+      {{ range $ghostOpps }}
+        <path class="ost-gl" d="{{ partial "ost-elbow.html" (dict "x1" $cx "y1" (add $rowObj $h) "x2" . "y2" $rowOpp "m" $midTop) }}"/>
+        {{ $o := . }}
+        {{ $kids := cond (or (eq . -30) (eq . 600)) (slice (sub . 30) (add . 30)) (slice (sub . 60) . (add . 60)) }}
+        {{ range $kids }}
+          <path class="ost-gl" d="{{ partial "ost-elbow.html" (dict "x1" $o "y1" (add $rowOpp $h) "x2" . "y2" $rowSol "m" $midBottom) }}"/>
+        {{ end }}
+      {{ end }}
+      {{ range $siblings }}
+        <path class="ost-gl" d="{{ partial "ost-elbow.html" (dict "x1" $cx "y1" (add $rowOpp $h) "x2" . "y2" $rowSol "m" $midBottom) }}"/>
+      {{ end }}
+      <path class="ost-gl" d="M{{ $cx }},{{ add $rowObj $h }} V{{ $rowOpp }} M{{ $cx }},{{ add $rowOpp $h }} V{{ $rowSol }}"/>
+
+      {{/* The tree carries on past the frame: up from the objective, and down from every
+           solution (where experiments would hang). The vignette fades these out. */}}
+      {{ $stubs := slice $cx | append $siblings }}
+      {{ range $ghostOpps }}{{ range cond (or (eq . -30) (eq . 600)) (slice (sub . 30) (add . 30)) (slice (sub . 60) . (add . 60)) }}{{ $stubs = $stubs | append . }}{{ end }}{{ end }}
+      <path class="ost-gl" d="M{{ $cx }},{{ $rowObj }} V-60 {{ range $stubs }}M{{ . }},{{ add $rowSol $h }} V{{ add $rowSol $h 60 }} {{ end }}"/>
+
+      {{/* Ghost nodes */}}
+      {{ range $ghostOpps }}
+        <rect class="ost-ghost" x="{{ sub . 64 }}" y="{{ $rowOpp }}" width="128" height="{{ $h }}" rx="13"/>
+        {{ $kids := cond (or (eq . -30) (eq . 600)) (slice (sub . 30) (add . 30)) (slice (sub . 60) . (add . 60)) }}
+        {{ range $kids }}<rect class="ost-ghost" x="{{ sub . 24 }}" y="{{ $rowSol }}" width="48" height="{{ $h }}" rx="13"/>{{ end }}
+      {{ end }}
+      {{ range $siblings }}<rect class="ost-ghost" x="{{ sub . 22 }}" y="{{ $rowSol }}" width="44" height="{{ $h }}" rx="13"/>{{ end }}
+      {{/* Placeholders under the lit path, so the zoomed-out tree reads as whole */}}
+      <rect class="ost-ghost" x="{{ sub $cx (div $objW 2) }}" y="{{ $rowObj }}" width="{{ $objW }}" height="{{ $h }}" rx="13"/>
+      <rect class="ost-ghost" x="{{ sub $cx (div $oppW 2) }}" y="{{ $rowOpp }}" width="{{ $oppW }}" height="{{ $h }}" rx="13"/>
+      <rect class="ost-ghost" x="{{ sub $cx (div $solW 2) }}" y="{{ $rowSol }}" width="{{ $solW }}" height="{{ $h }}" rx="13"/>
+
+      {{/* The chosen path */}}
+      <g class="ost-node" style="--d:1.35s">
+        <rect class="ost-pill" x="{{ sub $cx (div $objW 2) }}" y="{{ $rowObj }}" width="{{ $objW }}" height="{{ $h }}" rx="13"/>
+        <text x="{{ $cx }}" y="{{ add $rowObj 17 }}" text-anchor="middle">{{ $obj }}</text>
+      </g>
+      <path class="ost-ln" pathLength="1" style="--d:1.6s" d="M{{ $cx }},{{ add $rowObj $h }} V{{ $rowOpp }}"/>
+      <g class="ost-node" style="--d:1.85s">
+        <rect class="ost-pill" x="{{ sub $cx (div $oppW 2) }}" y="{{ $rowOpp }}" width="{{ $oppW }}" height="{{ $h }}" rx="13"/>
+        <text x="{{ $cx }}" y="{{ add $rowOpp 17 }}" text-anchor="middle">{{ $opp }}</text>
+      </g>
+      <path class="ost-ln" pathLength="1" style="--d:2.1s" d="M{{ $cx }},{{ add $rowOpp $h }} V{{ $rowSol }}"/>
+      <g class="ost-node" style="--d:2.35s">
+        <rect class="ost-pill ost-pill--chosen" x="{{ sub $cx (div $solW 2) }}" y="{{ $rowSol }}" width="{{ $solW }}" height="{{ $h }}" rx="13"/>
+        <text x="{{ $cx }}" y="{{ add $rowSol 17 }}" text-anchor="middle">{{ $sol }}</text>
+      </g>
+
+      {{/* Hand-written notes, left of each lit node: text + a small curved arrow */}}
+      <g class="ost-node ost-note ost-note--side" style="--d:2.75s">
+        <text x="164" y="33" text-anchor="end" transform="rotate(-6 164 33)">OKR</text>
+        <path d="M168,24 Q186,15 203,25 M197,20 L203,25 L196,27"/>
+      </g>
+      <g class="ost-node ost-note ost-note--side" style="--d:2.9s">
+        <text x="126" y="81" text-anchor="end" transform="rotate(-5 126 81)">Opportunity</text>
+        <path d="M130,72 Q141,66 146,78 M141,76 L146,79 L148,73"/>
+      </g>
+      <g class="ost-node ost-note ost-note--side" style="--d:3.05s">
+        <text x="101" y="138" text-anchor="end" transform="rotate(-4 101 138)">Solution</text>
+        <path d="M105,129 Q116,123 121,135 M116,133 L121,136 L123,130"/>
+      </g>
+      {{/* Phones crop the sides, so there the notes sit on top of each box instead */}}
+      <g class="ost-node ost-note ost-note--top" style="--d:2.75s">
+        <text x="{{ add (sub $cx (div $objW 2)) 8 }}" y="{{ sub $rowObj 5 }}" transform="rotate(-3 {{ add (sub $cx (div $objW 2)) 8 }} {{ sub $rowObj 5 }})">OKR</text>
+      </g>
+      <g class="ost-node ost-note ost-note--top" style="--d:2.9s">
+        <text x="{{ add (sub $cx (div $oppW 2)) 8 }}" y="{{ sub $rowOpp 5 }}" transform="rotate(-3 {{ add (sub $cx (div $oppW 2)) 8 }} {{ sub $rowOpp 5 }})">Opportunity</text>
+      </g>
+      <g class="ost-node ost-note ost-note--top" style="--d:3.05s">
+        <text x="{{ add (sub $cx (div $solW 2)) 8 }}" y="{{ sub $rowSol 5 }}" transform="rotate(-3 {{ add (sub $cx (div $solW 2)) 8 }} {{ sub $rowSol 5 }})">Solution</text>
+      </g>
+    </g>
+  </svg>
+</figure>
+{{- if not (.Page.Scratch.Get "ost-script") }}
+{{- .Page.Scratch.Set "ost-script" true }}
+<script>
+  // Play each tree once, when most of it is on screen.
+  document.addEventListener('DOMContentLoaded', () => {
+    const trees = document.querySelectorAll('.ost');
+    if (!('IntersectionObserver' in window)) { trees.forEach(t => t.classList.add('is-playing')); return; }
+    const ostObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-playing');
+      ostObserver.unobserve(entry.target);
+    }), { threshold: 0.6 });
+    trees.forEach(t => ostObserver.observe(t));
+  });
+</script>
+{{- end }}

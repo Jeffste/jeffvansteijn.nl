@@ -1,0 +1,8 @@
+{{/* Pull quote: lifts one sentence out of the story so skimmers still get the point.
+     Use at most once per page. Usage:
+       {{< pullquote >}}A feature can be used well and still miss its goal.{{< /pullquote >}}
+     Wrapped in a figure so the "blockquote + p" attribution style doesn't shrink
+     the paragraph that follows. Styles: .pullquote in typography.scss. */}}
+<figure class="pullquote">
+  <blockquote>{{ .Inner | markdownify }}</blockquote>
+</figure>

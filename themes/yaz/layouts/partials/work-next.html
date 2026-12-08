@@ -1,0 +1,23 @@
+{{/* "Next case study" at the end of a work item. Follows the /work/ list order
+     (newest first) and wraps around to the newest after the oldest. Drafts are only
+     in the list on the dev server, so in production they're skipped automatically. */}}
+{{- $pages := .CurrentSection.RegularPages.ByDate.Reverse -}}
+{{- $next := false -}}
+{{- $found := false -}}
+{{- range $pages -}}
+  {{- if and $found (not $next) }}{{ $next = . }}{{ end -}}
+  {{- if eq .RelPermalink $.RelPermalink }}{{ $found = true }}{{ end -}}
+{{- end -}}
+{{- if not $next }}{{ $next = index $pages 0 }}{{ end -}}
+{{- if and $next (ne $next.RelPermalink .RelPermalink) }}
+<nav class="work-next" aria-label="Next case study">
+  <a class="work-next-card" href="{{ $next.RelPermalink }}">
+    <span class="work-next-text">
+      <small>Next case study</small>
+      <span class="work-next-title">{{ $next.Title }}</span>
+    </span>
+    <span class="work-next-arrow" aria-hidden="true">→</span>
+  </a>
+  <a class="work-next-all" href="/work/">All work</a>
+</nav>
+{{- end }}

@@ -36,6 +36,14 @@
     font-display: swap;
 }
 
+// Handwriting for small annotations (opportunity tree). Only downloads on pages that use it.
+@font-face {
+    font-family: "Caveat";
+    src: url('/CaveatVariable.woff2') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+}
+
 // Define mixins for theme
 @mixin light-theme {
   --base-color: #{$color-light-base};
@@ -509,6 +517,10 @@ html{
   background-color: var(--beneath);   // revealed in the overscroll / rubber-band zone
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
 // Apply themes to html
 html.light {
   @include light-theme;
@@ -530,6 +542,14 @@ body {
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+}
+
+// Phones: narrower side margins, so a line of text holds ~40 characters instead of ~34.
+@media (max-width: 600px) {
+    body {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
 }
 
 
@@ -896,7 +916,7 @@ header a {
 }
 
 .mainmenu-link {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-ui);
     font-weight: 500;
     color: var(--text-color);
     white-space: nowrap;
@@ -1165,7 +1185,7 @@ footer {
     margin-bottom: 2rem;
   width: 100%; /* Ensures footer takes full width */
     font-size: 0.75rem;
-    letter-spacing: 0.1em;
+    // no tracking: it reads as gappy on mixed-case text
     padding-top: 1rem;
     padding-bottom: 0.5rem;
 //    text-transform: uppercase;
@@ -1192,7 +1212,7 @@ footer li, footer a {
 }
 
 footer p{
-  font-size: small;
+  font-size: var(--font-size-meta);
 }
 
 
@@ -1478,7 +1498,7 @@ html.dark .hero-card-link::after {
   border-radius: 10px;
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: 15px;
+  font-size: var(--font-size-ui);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
@@ -1489,6 +1509,84 @@ html.dark .hero-card-link::after {
 .btn:hover,
 .back-button:hover {
   opacity: 1; // override the global a:hover fade
+}
+
+// "Next case study" at the end of a work item (partials/work-next.html)
+.work-next {
+  margin-top: var(--space-16);
+  max-width: var(--max-text-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.work-next-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-5) var(--space-6);
+  background: var(--card-color);
+  border: 1px solid var(--divider-color);
+  border-radius: 16px;
+  text-decoration: none;
+  transition: border-color .2s ease;
+}
+
+.work-next-card:hover {
+  opacity: 1; // override the global a:hover fade
+  border-color: var(--accent-color);
+}
+
+.work-next-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.work-next-text small {
+  font-size: var(--font-size-meta);
+  color: var(--text-color);
+  opacity: .8;
+}
+
+.work-next-title {
+  font-family: var(--font-heading);
+  font-weight: 600; // upright Newsreader is always 600; italic 400 is for quotes
+  font-size: var(--font-size-lg);
+  line-height: 1.25;
+  color: var(--title-color);
+  text-wrap: balance;
+}
+
+.work-next-arrow {
+  flex: none;
+  color: var(--accent-color);
+  font-size: 20px;
+  transition: transform .2s ease;
+}
+
+.work-next-card:hover .work-next-arrow {
+  transform: translateX(3px);
+}
+
+.work-next-all {
+  font-size: var(--font-size-ui);
+  color: var(--text-color);
+}
+
+.work-next-card:focus-visible,
+.work-next-all:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-next-card, .work-next-arrow { transition: none; }
 }
 
 .btn:focus-visible,
@@ -1758,7 +1856,7 @@ svg.icon-external {
   max-height: calc(100vh - 140px);
   overflow-y: auto;
   z-index: 5;
-  font-size: 14px;
+  font-size: var(--font-size-ui);
   display: none;
 }
 
@@ -1788,7 +1886,6 @@ svg.icon-external {
   left: 0;
   width: 2px;
   height: 20px;
-  margin-top: -2px;
   background-color: var(--title-color);
   border-radius: 1px;
   transition: top 0.3s ease;
@@ -1812,12 +1909,105 @@ svg.icon-external {
   text-decoration: none;
   display: inline-block;
   color: var(--text-color);
-  opacity: 0.5;
+  opacity: 0.8;   /* 4.6:1 light, 5.5:1 dark: readable; active stays stronger via colour, weight and bar */
   transition: color 0.2s ease, opacity 0.2s ease;
 }
 
 .work-toc a:hover {
-  opacity: 0.85;
+  opacity: 1;
+}
+
+/* === Opportunity solution tree (shortcode: ost) ===
+   A fixed-size SVG inside a card. On narrow screens the card crops the sides,
+   which suits it: it's a close-up of a larger tree anyway. */
+.ost {
+  --ost-pad: 28px;       /* air above and below the tree */
+  --ost-fade-x: 14%;     /* how far the side vignette reaches in */
+  margin: 40px 0 8px;
+  height: calc(168px + 2 * var(--ost-pad));
+  background: var(--card-color);
+  border: 1px solid var(--divider-color);
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+}
+.ost svg {
+  position: absolute;
+  left: 50%;
+  top: var(--ost-pad);
+  width: 600px;
+  max-width: none;
+  height: 168px;
+  overflow: visible; /* lines run on into the padding, under the vignette */
+  transform: translateX(-50%);
+}
+@media (max-width: 420px) {
+  /* Shrink a touch so the widest pill keeps clear of the card edge on phones. */
+  .ost { --ost-pad: 22px; --ost-fade-x: 7%; height: calc(148px + 2 * var(--ost-pad)); }
+  .ost svg { transform: translateX(-50%) scale(0.88); transform-origin: 50% 0; }
+}
+/* Vignette in the card's own colour: the tree fades out at every edge, as if it
+   carries on forever. Sides fade wide, top and bottom only within the padding. */
+.ost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--card-color) 0, transparent var(--ost-fade-x),
+                    transparent calc(100% - var(--ost-fade-x)), var(--card-color) 100%),
+    linear-gradient(180deg, var(--card-color) 0, transparent var(--ost-pad),
+                    transparent calc(100% - var(--ost-pad)), var(--card-color) 100%);
+}
+.ost text {
+  font-family: var(--font-body);
+  font-size: var(--font-size-meta);
+  font-weight: 500;
+  fill: var(--title-color);
+}
+/* Hand-written notes beside the lit path */
+.ost-note text {
+  font-family: "Caveat", "Bradley Hand", cursive;
+  font-size: 17px;
+  font-weight: 500;
+  fill: var(--accent-color);
+}
+.ost-note path { fill: none; stroke: var(--accent-color); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.ost-note--top { display: none; }
+@media (max-width: 420px) {
+  /* The card crops the sides on phones, so the notes move on top of each box. */
+  .ost-note--side { display: none; }
+  .ost-note--top { display: inline; }
+  .ost-note--top text { font-size: 16px; }
+}
+.ost-gl   { fill: none; stroke: var(--divider-color); stroke-width: 1.5; stroke-linecap: round; }
+.ost-ghost { fill: var(--card-color); stroke: var(--divider-color); stroke-width: 1; }
+/* The lit path is outlined in the same accent green as its connecting line;
+   the chosen solution is tinted with it. */
+.ost-pill { fill: var(--card-color); stroke: var(--accent-color); stroke-width: 1.2; }
+.ost-pill--chosen { fill: color-mix(in srgb, var(--accent-color) 12%, var(--card-color)); }
+.ost-ln   { fill: none; stroke: var(--accent-color); stroke-width: 1.5; stroke-linecap: round;
+            stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ost-node { opacity: 0; transform-box: fill-box; }
+.ost-zoom { transform-box: view-box; transform-origin: 300px 84px; transform: scale(0.3); }
+
+.ost.is-playing .ost-zoom { animation: ost-zoom 1.2s cubic-bezier(.65, 0, .25, 1) .2s forwards; }
+.ost.is-playing .ost-ln   { animation: ost-draw .5s cubic-bezier(.4, 0, .2, 1) var(--d) forwards; }
+.ost.is-playing .ost-node { animation: ost-rise .5s cubic-bezier(.2, .7, .2, 1) var(--d) forwards; }
+@keyframes ost-zoom { to { transform: scale(1); } }
+@keyframes ost-draw { to { stroke-dashoffset: 0; } }
+@keyframes ost-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ost-zoom { transform: none; }
+  .ost-ln   { stroke-dashoffset: 0; }
+  .ost-node { opacity: 1; }
+  .ost.is-playing .ost-zoom, .ost.is-playing .ost-ln, .ost.is-playing .ost-node { animation: none; }
+}
+
+/* Anchor jumps land below the floating header. */
+.work-item h2[id] {
+  scroll-margin-top: 96px;
 }
 
 .work-toc a.active {

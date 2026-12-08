@@ -30,10 +30,14 @@ dl, dd {
   --radius-md: 12px;
 
   // Font sizes (clamp for responsive scaling)
+  // Small text around the story: two roles only
+  --font-size-meta: 13px;  // footer, captions, eyebrows, diagram labels
+  --font-size-ui: 14px;    // nav, buttons, contents list, quiet links
   --font-size-sm: clamp(0.875rem, 0.85rem + 0.2vw, 0.95rem);    // 14–15px
   --font-size-base: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);      // 16–18px
   --font-size-md: clamp(1.125rem, 1.05rem + 0.25vw, 1.25rem);    // 18–20px
   --font-size-lg: clamp(1.25rem, 1.1rem + 0.3vw, 1.375rem);      // 20–22px
+  --font-size-quote: clamp(1.3125rem, 1.2rem + 0.35vw, 1.4375rem); // 21–23px: pull quotes, one step below h2
   --font-size-xl: clamp(1.5rem, 1.25rem + 0.6vw, 1.75rem);       // 24–28px
   --font-size-xxl: clamp(2.25rem, 2rem + 1.2vw, 2.5rem);         // 36–40px
 
@@ -80,17 +84,48 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0 0 var(--space-4);
   max-width: var(--max-text-width);
   color: var(--title-color);
- 
+  text-wrap: balance;   // two-line headings break into even lines
 }
 
 h1 {
   font-size: var(--font-size-xxl); // ~40px
+  line-height: 1.1;                // display type: a two-line title reads as one shape
+  letter-spacing: -0.02em;
   margin-top: var(--space-12);     // Extra top spacing
 }
 h2 {
   font-size: var(--font-size-xl);  // ~28px
+  line-height: 1.2;
   margin-top: var(--space-10);
 }
+// Article sections (case studies and posts): a section heading sits far from the
+// text above and close to the text below, so it reads as the start of a chapter.
+.article > h2 {
+  font-weight: 500;                // a step lighter than the title (600), so the title owns the page
+  margin-top: var(--space-16);     // 64px
+  margin-bottom: var(--space-3);   // 12px
+}
+@media (max-width: 600px) {
+  .article > h2 { margin-top: var(--space-12); } // 48px on phones
+}
+
+// Article body: reading size, fixed rather than fluid, so it doesn't depend on window
+// width. 18px desktop, 17px phones; 1.6 keeps the line spacing the same in pixels.
+.article > p,
+.article > ul,
+.article > ol {
+  font-size: 18px;
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .article > p,
+  .article > ul,
+  .article > ol { font-size: 17px; }
+  .article > .lead { font-size: 20px; } // keeps a clear step above the 17px body
+}
+// Keep a quote's attribution line small (the rule above would otherwise outrank it)
+.article > blockquote + p { font-size: var(--font-size-sm); }
+
 h3 {
   font-size: var(--font-size-lg);  // ~22px
   margin-top: var(--space-8);
@@ -111,6 +146,7 @@ p {
   line-height: var(--lh-loose);
   margin-bottom: var(--space-6);
   max-width: var(--max-text-width);
+  text-wrap: pretty;    // avoids a single word alone on the last line
 }
 
 // Lists
@@ -149,6 +185,20 @@ blockquote + p {
   margin-top: calc(-1 * var(--space-4));
 }
 
+// Pull quote (shortcode: pullquote): one sentence lifted out of the story.
+.pullquote {
+  margin: var(--space-10) 0;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent-color);
+  max-width: var(--max-text-width);
+}
+.pullquote blockquote {
+  margin: 0;
+  font-size: var(--font-size-quote); // below h2, so it never reads as a heading
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
 // Inline code
 code {
   font-family: 'SFMono-Regular', Consolas, monospace;
@@ -177,7 +227,10 @@ pre {
 .lead {
   font-size: var(--font-size-md);
   line-height: var(--lh-normal);
-  color: var(--title-color);
+  // A step between title and body, so the title, standfirst and body read as three
+  // levels instead of the title and standfirst merging into one bright block.
+  color: color-mix(in srgb, var(--title-color) 55%, var(--text-color));
+  margin-top: var(--space-6);      // 24px from the title (margins collapse, so this wins over the h1's 16px)
   margin-bottom: var(--space-6);
   max-width: var(--max-text-width);
 }

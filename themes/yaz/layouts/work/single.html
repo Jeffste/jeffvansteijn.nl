@@ -10,22 +10,14 @@
     <!-- <div class="noise"></div> -->
     <a class="skip-link" href="#main">Skip to main</a>
 
-    <!-- STICKY TOC OUTSIDE CONTENT FLOW -->
-    <nav class="work-toc">
-      <div class="toc-list-wrapper">
-        <div class="toc-indicator"></div>
-        {{ .TableOfContents }}
-      </div>
-    </nav>
-    
-
+    {{ partial "work-toc.html" . }}
 
     <main id="main">
       <div class="content work-item">
         {{ partial "header.html" . }}
         <a href="/work/" class="back-button">← Back</a>
 
-        <section>
+        <section class="article">
           {{ if not .Date.IsZero }}
             <div class="post-date">
               <!-- <span class="g time">{{ .Date.Format "January 2, 2006" }}</span>  -->
@@ -45,11 +37,13 @@
 
           {{ if .Params.summary }}
             <div class="lead">
-              {{ .Params.summary }}
+              {{ .Params.summary | markdownify }}
             </div>
           {{ end }}
 
           {{ .Content }}
+
+          {{ partial "work-next.html" . }}
 
           {{ partial "footer.html" . }}
         </section>
@@ -67,73 +61,5 @@
 
 
   
-    <script>
-      const tocLinks = document.querySelectorAll('.work-toc a');
-      const tocIndicator = document.querySelector('.toc-indicator');
-    
-      // Zoek bijbehorende headings in content
-      const headings = Array.from(tocLinks)
-        .map(link => document.querySelector(link.getAttribute('href')))
-        .filter(Boolean);
-    
-      // Verplaats dot naar corresponderend TOC-item
-      function moveIndicatorTo(link) {
-        const rect = link.getBoundingClientRect();
-        const parentRect = link.closest('.toc-list-wrapper').getBoundingClientRect();
-        const offsetTop = rect.top - parentRect.top + rect.height / 2 - 4;
-        tocIndicator.style.top = `${offsetTop}px`;
-      }
-    
-      // Observer voor scroll-spy
-      const observer = new IntersectionObserver(
-        entries => {
-          entries.forEach(entry => {
-            const id = entry.target.id;
-            const link = document.querySelector(`.work-toc a[href="#${id}"]`);
-            if (entry.isIntersecting && link) {
-              tocLinks.forEach(l => l.classList.remove('active'));
-              link.classList.add('active');
-              moveIndicatorTo(link);
-            }
-          });
-        },
-        {
-          rootMargin: '-10% 0px -80% 0px',
-          threshold: 0
-        }
-      );
-    
-      // Observe alle headings
-      headings.forEach(section => {
-        if (section) observer.observe(section);
-      });
-    
-      // Initiale positionering op pageload
-      window.addEventListener('load', () => {
-        const active = document.querySelector('.work-toc a.active') || tocLinks[0];
-        if (active) {
-          active.classList.add('active');
-          moveIndicatorTo(active);
-        }
-      });
-    
-      // Smooth scroll on TOC link click
-      tocLinks.forEach(link => {
-        link.addEventListener('click', e => {
-          e.preventDefault();
-          const target = document.querySelector(link.getAttribute('href'));
-          if (target) {
-            const offset = target.getBoundingClientRect().top + window.scrollY - 80;
-            window.scrollTo({ top: offset, behavior: 'smooth' });
-          }
-        });
-      });
-    </script>
-    
-    
-    
-    
-
-
   </body>
 </html>

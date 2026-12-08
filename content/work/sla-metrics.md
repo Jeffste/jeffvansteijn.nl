@@ -9,14 +9,6 @@ label = "SLAs & Analytics"
 draft = true
 +++
 
-<div class="case-meta">
-  <div><b>Role</b><br>Senior Product Designer</div>
-  <div><b>Team</b><br>PM, Engineering, Design</div>
-  <div><b>Contribution</b><br>Led design</div>
-  <div><b>Status</b><br>Shipped</div>
-  <div><b>Skills</b><br>Product Design, Prototyping, Analytics</div>
-</div>
-
 ## The problem
 
 Trengo's customers make promises to their own customers. Reply within an hour. Answer invoice questions the same day. Support teams live or die by them.
